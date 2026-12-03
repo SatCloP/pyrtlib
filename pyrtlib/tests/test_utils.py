@@ -213,11 +213,11 @@ class Test(TestCase):
 
     def test_to_kelvin(self):
         t = to_kelvin(25)
-        assert_almost_equal(t, 298.25, decimal=2)
+        assert_almost_equal(t, 298.15, decimal=2)
 
     def test_to_celsius(self):
         t = to_celsius(298.25)
-        assert_almost_equal(t, 25, decimal=2)
+        assert_almost_equal(t, 25.10, decimal=2)
 
     def test_get_frequencies_sat(self):
         frequencies = np.array([18.7,  23.8,  31.4,  50.3,  52.61,  53.24,

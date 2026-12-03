@@ -1,25 +1,25 @@
 """
-.. note:: *Phil* The parameters that contribute most uncertainty are related 
-    to pressure-broadening: widths, mixing, & their T dependence. The intensities 
-    and their temperature dependence are obtained (at least in my model) 
-    from HITRAN2012. B2=(Ef+Ei)/2kTo, where Ef, Ei=upper and lower energy levels 
-    of the line; k=Boltzmann const; To=296K. Although HITRAN has uncertainties 
+.. note:: *Phil* The parameters that contribute most uncertainty are related
+    to pressure-broadening: widths, mixing, & their T dependence. The intensities
+    and their temperature dependence are obtained (at least in my model)
+    from HITRAN2012. B2=(Ef+Ei)/2kTo, where Ef, Ei=upper and lower energy levels
+    of the line; k=Boltzmann const; To=296K. Although HITRAN has uncertainties
     for six parameters, the energy level is not among them.
     I expect that it does not contribute significant uncertainty to the model.
 
-.. note:: *From Verdes et al 2005* For the pressure shifts, an estimated 
-    uncertainty for all lines belonging to the same molecular species is assumed. 
-    This is a poor approximation as it is well known that the pressure shift 
-    is usually very different (with possible change of sign) from one given 
-    transition to the next. Thus, the investigated pressure shift uncertainties 
+.. note:: *From Verdes et al 2005* For the pressure shifts, an estimated
+    uncertainty for all lines belonging to the same molecular species is assumed.
+    This is a poor approximation as it is well known that the pressure shift
+    is usually very different (with possible change of sign) from one given
+    transition to the next. Thus, the investigated pressure shift uncertainties
     were 300 kHz/Torr for H2O and 50 kHz/Torr for O2 lines
 
-.. note:: *From Makarov et al., 2011* "The fidelity of the new model to the 
+.. note:: *From Makarov et al., 2011* "The fidelity of the new model to the
     spectrometer data is generally better than 2% between 54 and 65 GHz."
-    "It is therefore important to distinguish between the uncertainty of 
-    the calculated absorption, and uncertainties in the values of the model?s 
-    coefficients. The coefficients are adjusted to fit measurements, and 
-    underestimation of some coefficients can be counterbalanced by excess 
+    "It is therefore important to distinguish between the uncertainty of
+    the calculated absorption, and uncertainties in the values of the model?s
+    coefficients. The coefficients are adjusted to fit measurements, and
+    underestimation of some coefficients can be counterbalanced by excess
     values in other coefficients when absorption is calculated."
 
 """
@@ -31,7 +31,13 @@ from typing import Tuple, Optional, Dict
 import numpy as np
 
 # import scipy.interpolate as si
-from pyrtlib.absorption_model import H2OAbsModel, O2AbsModel, O3AbsModel
+from pyrtlib.absorption_model import (
+    H2OAbsModel,
+    O2AbsModel,
+    O3AbsModel,
+    _H2O_AMU,
+    _O2_AMU,
+)
 
 # TVEC = np.loadtxt(
 #     open(os.path.join(PATH, "tbd", "Tvec.csv"), "rb"), delimiter=",")
@@ -190,7 +196,7 @@ class SpectroscopicParameter:
                 value=0.0, uncer=0.0, name="Intensity temperature-dependence exponent"
             ),
         }
-        if H2OAbsModel.model > "R17":
+        if H2OAbsModel.model in _H2O_AMU:
             h2o_sp_ = {
                 "con_Cf_factr": SpectroscopicParameter(
                     value=1,
@@ -343,7 +349,7 @@ class SpectroscopicParameter:
                 name="Water-to-air broadening ratio",
             ),
         }
-        if O2AbsModel.model > "R19":
+        if O2AbsModel.model in _O2_AMU:
             o2_sp_ = {
                 "y0": SpectroscopicParameter(value=ll.y0, uncer=0.0, name=""),
                 "y1": SpectroscopicParameter(value=ll.y1, uncer=0.0, name=""),

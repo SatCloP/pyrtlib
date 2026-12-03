@@ -49,6 +49,17 @@ def import_lineshape(name: str) -> types.ModuleType:
 
     return vars(module)[name.lower()]
 
+def clone_lineshape(mod) -> types.SimpleNamespace:
+    """Clone a lineshape module into a SimpleNamespace object."""
+    ns = types.SimpleNamespace()
+    for k, v in vars(mod).items():
+        if k.startswith("_"):
+            continue
+        if isinstance(v, np.ndarray):
+            ns.__dict__[k] = v.copy()
+        elif isinstance(v, (int, float, np.generic)):
+            ns.__dict__[k] = v
+    return ns
 
 def constants(name: Optional[str] = None) -> Union[Tuple[float, str], List]:
     """
@@ -987,7 +998,7 @@ def to_kelvin(t: np.ndarray) -> np.ndarray:
     Returns:
         numpy.ndarray: Temperature (K)
     """
-    t_k = t + 273.25
+    t_k = t + 273.15
 
     return t_k
 
@@ -1001,7 +1012,7 @@ def to_celsius(t: np.ndarray) -> np.ndarray:
     Returns:
         numpy.ndarray: Temperature (°C)
     """
-    t_c = t - 273.25
+    t_c = t - 273.15
 
     return t_c
 

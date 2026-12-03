@@ -44,7 +44,7 @@ class Test(TestCase):
     def test_absliq(self):
         LiqAbsModel.model = 'R22SD'
         absliq = LiqAbsModel.liquid_water_absorption(0.05, 183.0034, 270.)
-        assert absliq == 0.09822164244021624
+        assert_allclose(absliq, np.array([0.09822164244021624]))
 
         LiqAbsModel.model = 'R98'
         absliq = LiqAbsModel.liquid_water_absorption(0.05, 183.0034, 270.)
