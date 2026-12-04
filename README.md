@@ -31,8 +31,7 @@ PyRTlib is a Python package, for non-scattering line-by-line microwave RT simula
 
 Plotting of nadir upwelling $\Delta T_b$ using the last two absorption models available in PyRTlib for six reference atmosphere climatology.
 
-![spectrum](https://raw.githubusercontent.com/SatCloP/pyrtlib/main/resources/spectrum_r23_r24.png)
-
+![spectrum](https://raw.githubusercontent.com/SatCloP/pyrtlib/main/resources/spectrum_r24_r26.png)
 
 # Installation
 
