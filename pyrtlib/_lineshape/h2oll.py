@@ -95,6 +95,7 @@ if H2OAbsModel.model in [
     "R23SD",
     "R24",
     "MWL24",
+    "R26",
 ]:
     aair = mtx[:, 12]
     aself = mtx[:, 13]
@@ -107,11 +108,12 @@ if H2OAbsModel.model in [
     "R23SD",
     "R24",
     "MWL24",
+    "R26",
 ]:
     w2 = mtx[:, 14] / 1000.0
-if H2OAbsModel.model in ["R19SD", "R20SD", "R22SD", "R23", "R23SD", "R24", "MWL24"]:
+if H2OAbsModel.model in ["R19SD", "R20SD", "R22SD", "R23", "R23SD", "R24", "MWL24", "R26"]:
     w2s = mtx[:, 15] / 1000.0
-if H2OAbsModel.model in ["R21SD", "R22SD", "R23", "R23SD", "R24", "MWL24"]:
+if H2OAbsModel.model in ["R21SD", "R22SD", "R23", "R23SD", "R24", "MWL24", "R26"]:
     xw2 = mtx[:, 15]
     w2s = mtx[:, 16] / 1000.0
     xw2s = mtx[:, 17]
