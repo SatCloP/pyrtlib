@@ -46,6 +46,27 @@ Other parameters from HITRAN2020.
 
 # nc.close()
 
+# index of columns in mtx
+# 1:freq
+# 2:S(296K)
+# 3:B
+# 4: W0air
+# 5: XWair
+# 6: W0slf
+# 7: XWslf
+# 8: Dair
+# 9: XDair
+# 10: Dslf
+# 11: XDslf
+# 12: Aair
+# 13: Aslf
+# 14: W2air
+# 15: X2air
+# 16: W2slf
+# 17: X2slf
+# 18: D2air
+# 19: D2slf
+
 import os
 import numpy as np
 from netCDF4 import Dataset
@@ -82,8 +103,8 @@ if H2OAbsModel.model not in ["R98", "R03", "R16", "R17"]:
     xhs = mtx[:, 11]
 
     # fallback
-    xh = np.where(xh <= 0.0, x, xh)
-    xhs = np.where(xhs <= 0.0, xs, xhs)
+    xh = np.where((xh <= 0.0) | np.isnan(xh), x, xh)
+    xhs = np.where((xhs <= 0.0) | np.isnan(xhs), xs, xhs)
 if H2OAbsModel.model in [
     "R19",
     "R19SD",
@@ -111,7 +132,16 @@ if H2OAbsModel.model in [
     "R26",
 ]:
     w2 = mtx[:, 14] / 1000.0
-if H2OAbsModel.model in ["R19SD", "R20SD", "R22SD", "R23", "R23SD", "R24", "MWL24", "R26"]:
+if H2OAbsModel.model in [
+    "R19SD",
+    "R20SD",
+    "R22SD",
+    "R23",
+    "R23SD",
+    "R24",
+    "MWL24",
+    "R26",
+]:
     w2s = mtx[:, 15] / 1000.0
 if H2OAbsModel.model in ["R21SD", "R22SD", "R23", "R23SD", "R24", "MWL24", "R26"]:
     xw2 = mtx[:, 15]
@@ -121,13 +151,13 @@ if H2OAbsModel.model in ["R21SD", "R22SD", "R23", "R23SD", "R24", "MWL24", "R26"
     d2s = mtx[:, 19] / 1000.0
 
     # fallback
-    xw2 = np.where(xw2 <= 0.0, x, xw2)
-    xw2s = np.where(xw2s <= 0.0, xs, xw2s)
+    xw2 = np.where((xw2 <= 0.0) | np.isnan(xw2), x, xw2)
+    xw2s = np.where((xw2s <= 0.0) | np.isnan(xw2s), xs, xw2s)
 if H2OAbsModel.model == "R20SD":
     d2air = d.variables["d2air"][:].data.item()
     d2self = d.variables["d2self"][:].data.item()
 
-reftcon = ctr[0]
+t_reftcon = ctr[0]
 cf = ctr[1]
 xcf = ctr[2]
 cs = ctr[3]

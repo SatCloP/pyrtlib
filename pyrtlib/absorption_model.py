@@ -637,7 +637,7 @@ class H2OAbsModel(AbsModel):
         else:
             den = 3.344e16 * rho
         # continuum terms
-        ti = ll.reftcon / t
+        ti = ll.t_reftcon / t
         # xcf and xcs include 3 for conv. to density & stimulated emission
         if H2OAbsModel.model in ["R03", "R98"]:
             con = (5.43e-10 * pda * ti**3 + 1.8e-08 * pvap * ti**7.5) * pvap * f * f
