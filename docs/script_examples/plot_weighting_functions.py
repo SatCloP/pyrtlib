@@ -62,6 +62,11 @@ wf.plot_wf(wgt, 'ATMS Channels 5-15', ylim=[0, 70], xlim=[0, 0.11], legend=True,
 wf.satellite = True
 wf.frequencies = get_frequencies_sat('MWS')
 wgt = wf.generate_wf()
-wf.plot_wf_grouped(wgt, 'MWS Channels (grouped)', ylim=[0, 60], 
-                  grouped_frequencies=[4, 9, 19, 1, 13],
-                  grouped_labels=['23-52', '53-55', '57', '89', '164-229'], dpi=350)
+wf.plot_wf_grouped(
+    wgt,
+    'MWS Channels (grouped)',
+    ylim=[0, 60],
+    grouped_frequencies=[4, 9, 19, 1, 12],
+    grouped_labels=['23-52', '53-55', '57', '89', '164-229'],
+    dpi=350
+)

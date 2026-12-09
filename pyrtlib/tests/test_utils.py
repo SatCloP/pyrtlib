@@ -352,7 +352,7 @@ class Test(TestCase):
             ("AMSU-B", 5),
             ("MHS", 5),
             ("ATMS", 22),
-            ("MWI", 26),
+            ("MWI", 18),
             ("MWS", 24),
             ("ICI", 11),
         ]

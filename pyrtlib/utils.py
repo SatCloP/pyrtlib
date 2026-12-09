@@ -1247,20 +1247,17 @@ def get_frequencies_sat(
     Parameters
     ----------
     instrument : str
-        Instrument name. Supported instruments include SAPHIR, AMSU-A,
-        AMSU-B, MHS, ATMS, MWI, MWS and ICI.
-
+        Satellite microwave instrument identifier.
     channel_centers : bool, optional
-        If False (default), return the individual spectral components
-        of each channel, including both sidebands where applicable.
-
-        If True, return one reference frequency per physical channel.
-        For double-sideband channels, the reference frequency is repeated.
+        If True, return one central frequency per frequency band,
+        without accounting for polarization multiplicity.
+        If False, return the individual spectral frequencies,
+        including the specified sideband offsets.
 
     Returns
     -------
-    numpy.ndarray
-        Instrument frequencies in GHz.
+    np.ndarray
+        Sorted array of frequencies in GHz.
 
     Raises
     ------
