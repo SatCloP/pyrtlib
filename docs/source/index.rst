@@ -217,7 +217,7 @@ Plotting result:
 
 Plotting of upwelling :math:`\Delta T_b` using the last two absorption models available in PyRTlib for six reference atmosphere climatology.
 
-.. image:: ../../resources/spectrum_r23_r24.png
+.. image:: ../../resources/R24-R26_delta_TB.png
 
 Cite as
 -------
