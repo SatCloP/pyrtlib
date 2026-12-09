@@ -179,9 +179,8 @@ class LiqAbsModel(AbsModel):
             * PWR 06/05/15 Using dilec12 for complex dielectric constant
 
         """
-        if water <= 0:
-            abliq = 0
-            return abliq
+        if water <= 0 or temp < 233.0:
+            return 0.0
 
         if LiqAbsModel.model in ["R03", "R98"]:
             theta1 = 1.0 - 300.0 / temp
@@ -207,6 +206,7 @@ class LiqAbsModel(AbsModel):
             "R23",
             "R23SD",
             "R24",
+            "R26",
         ]:
             eps = dilec12(freq, temp)
         else:
@@ -329,6 +329,7 @@ class N2AbsModel(AbsModel):
             "R23",
             "R23SD",
             "R24",
+            "R26",
         ]:
             l, m, n = 9.95e-14, 3.22, 1
         elif N2AbsModel.model == "R03":
@@ -431,28 +432,41 @@ class H2OAbsModel(AbsModel):
             np.ndarray: self-continuum term ((1/cm)/mbar**2)
 
         """
-        nf = 6
+
+        nf = 5
         deltaf = 299.792458
+
         selfcon = np.array(
             [2.877e-21, 2.855e-21, 2.731e-21, 2.49e-21, 2.178e-21, 1.863e-21]
         )
+
         selftexp = np.array([6.413, 6.414, 6.275, 6.049, 5.789, 5.557])
+
         t = 300.0 / vx
         theta = 296.0 / t
+
         a = 6.532e12 * selfcon * theta ** (selftexp + 3.0)
+
         a = np.insert(a, 0, a[1])
 
         frq = np.atleast_1d(np.asarray(frq, dtype=float))
+
         fj = frq / deltaf
+
         j = np.minimum(fj.astype(int), nf - 2)
+
         p = fj - j
+
         c = (3.0 - 2.0 * p) * p * p
         b = 0.5 * p * (1.0 - p)
         b1 = b * (1.0 - p)
         b2 = b * p
-        return (
+
+        cs = (
             -a[j] * b1 + a[j + 1] * (1.0 - c + b2) + a[j + 2] * (c + b1) - a[j + 3] * b2
         )
+
+        return cs
 
     def h2o_continuum_mwl24(self, frq: np.ndarray, vx: np.ndarray) -> np.ndarray:
         """
@@ -623,7 +637,7 @@ class H2OAbsModel(AbsModel):
         else:
             den = 3.344e16 * rho
         # continuum terms
-        ti = ll.reftcon / t
+        ti = ll.t_reftcon / t
         # xcf and xcs include 3 for conv. to density & stimulated emission
         if H2OAbsModel.model in ["R03", "R98"]:
             con = (5.43e-10 * pda * ti**3 + 1.8e-08 * pvap * ti**7.5) * pvap * f * f
@@ -642,16 +656,14 @@ class H2OAbsModel(AbsModel):
         df = np.zeros(2)
 
         if H2OAbsModel.model.startswith(
-            ("R19SD", "R20SD", "R21SD", "R22SD", "R23SD", "R24", "MWL24")
+            ("R19SD", "R20SD", "R21SD", "R22SD", "R23SD", "R24", "R26", "MWL24")
         ):
             tiln = np.log(ti)
             ti2 = np.exp(2.5 * tiln)
             summ = 0.0
-            if H2OAbsModel.model in ["R23SD", "R24"]:
+            if H2OAbsModel.model in ["R23SD", "R24", "R26"]:
                 if ll.cs > 0:
-                    # npp_cs = np.zeros(1)
                     con = ll.cs * ti**ll.xcs
-                    # for i in len(frq):
                     npp_cs = con
                 else:
                     npp_cs = self.h2o_continuum(frq, vx, 1)[0]
@@ -663,7 +675,14 @@ class H2OAbsModel(AbsModel):
                     ll.w0[i] * pda * ti ** ll.x[i] + ll.w0s[i] * pvap * ti ** ll.xs[i]
                 )
                 width2 = ll.w2[i] * pda + ll.w2s[i] * pvap
-                if H2OAbsModel.model in ["R21SD", "R22SD", "R23SD", "R24", "MWL24"]:
+                if H2OAbsModel.model in [
+                    "R21SD",
+                    "R22SD",
+                    "R23SD",
+                    "R24",
+                    "R26",
+                    "MWL24",
+                ]:
                     if ll.w2[i] > 0:
                         width2 = (
                             ll.w2[i] * pda * ti ** ll.xw2[i]
@@ -681,7 +700,14 @@ class H2OAbsModel(AbsModel):
                 df[0] = f - ll.fl[i] - shift
                 df[1] = f + ll.fl[i] + shift
                 base = width0 / (562500.0 + wsq)
-                if H2OAbsModel.model in ["R21SD", "R22SD", "R23SD", "R24", "MWL24"]:
+                if H2OAbsModel.model in [
+                    "R21SD",
+                    "R22SD",
+                    "R23SD",
+                    "R24",
+                    "R26",
+                    "MWL24",
+                ]:
                     delta2 = ll.d2[i] * pda + ll.d2s[i] * pvap
                 res = 0.0
                 for j in range(0, 2):
@@ -703,6 +729,7 @@ class H2OAbsModel(AbsModel):
                             "R22SD",
                             "R23SD",
                             "R24",
+                            "R26",
                             "MWL24",
                         ]:
                             real_part = float(width0 - 1.5 * width2)
@@ -728,6 +755,7 @@ class H2OAbsModel(AbsModel):
                                     "R22SD",
                                     "R23SD",
                                     "R24",
+                                    "R26",
                                     "MWL24",
                                 ]
                                 else complex(width2, -delta2)
@@ -809,7 +837,7 @@ class H2OAbsModel(AbsModel):
         h20m = 2.9915075e-23  # mass of water molecule (g)
         if H2OAbsModel.model in ["R22SD", "R23SD"]:
             npp = 1.0e-10 * rho * summ / (np.pi * h20m) / db2np / factor
-        elif H2OAbsModel.model == "R24":
+        elif H2OAbsModel.model in ["R24", "R26"]:
             npp = 1.0e-10 * (rho / h20m) * (summ / np.pi) / db2np / factor
         else:
             npp = (3.1831e-05 * den * summ / db2np) / factor
@@ -963,7 +991,7 @@ class O2AbsModel(AbsModel):
         preswv = vapden * temp / 216.68
         if O2AbsModel.model in ["R03", "R16", "R17", "R18", "R98"]:
             preswv = vapden * temp / 217.0
-        if O2AbsModel.model in ["R22", "R22SD", "R23", "R23SD", "R24"]:
+        if O2AbsModel.model in ["R22", "R22SD", "R23", "R23SD", "R24", "R26"]:
             preswv = 4.615228e-3 * vapden * temp
         presda = pres - preswv
         den = 0.001 * (presda * b + 1.2 * preswv * th)
@@ -977,7 +1005,7 @@ class O2AbsModel(AbsModel):
         if O2AbsModel.model in ["R23", "R23SD"]:
             pe1 = 0.99 * den
             pe2 = pe1**2
-        if O2AbsModel.model in ["R24"]:
+        if O2AbsModel.model in ["R24", "R26"]:
             pe1 = den  # [8] includes common TEMP-dependence
             pe2 = pe1**2
         dfnr = ll.wb300 * den
@@ -1050,7 +1078,7 @@ class O2AbsModel(AbsModel):
                 summ += a[k] * (sf1 + sf2)
                 if k == 37:
                     summ = np.maximum(summ, 0.0)
-        elif O2AbsModel.model in ["R24"]:
+        elif O2AbsModel.model in ["R24", "R26"]:
             anorm = 0.0
             wnr = ll.wb300 * pe1
             sumy = 1.584e-17 * ll.wb300
@@ -1124,7 +1152,7 @@ class O2AbsModel(AbsModel):
         o2abs = 1.6097e11 * summ * presda * th**3
         if O2AbsModel.model in ["R23"]:
             o2abs = 1.6097e11 * summ * presda * freq * freq * th**3
-        if O2AbsModel.model in ["R24"]:
+        if O2AbsModel.model in ["R24", "R26"]:
             o2abs = 1.6097e11 * summ * presda * (freq * th) ** 2
         if O2AbsModel.model in ["R03", "R98"]:
             o2abs = 5.034e11 * summ * presda * th**3 / 3.14159
@@ -1159,7 +1187,7 @@ class O2AbsModel(AbsModel):
         ncpp = (
             0
             if O2AbsModel.model
-            in ["R19", "R19SD", "R20", "R20SD", "R22", "R22SD", "R23", "R24"]
+            in ["R19", "R19SD", "R20", "R20SD", "R22", "R22SD", "R23", "R24", "R26"]
             else ncpp
         )
 
@@ -1251,7 +1279,7 @@ class O3AbsModel(AbsModel):
         # factor is ok.
         summ = 0.0
         nlines = len(ll.fl)
-        if O3AbsModel.model in ["R22", "R22SD"]:
+        if O3AbsModel.model in ["R22", "R22SD", "R26"]:
             for k in range(0, nlines):
                 if ll.fl[k] > (f + 1.0):
                     break
