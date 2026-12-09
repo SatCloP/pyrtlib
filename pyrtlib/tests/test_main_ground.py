@@ -33,7 +33,7 @@ class Test(TestCase):
         rte.init_absmdl('R19SD')
         df = rte.execute()
 
-        df_expected = pd.read_csv(os.path.join(THIS_DIR, "data", "tb_tot_ground_ros03_19sd_21sd_era5.csv"))
+        df_expected = pd.read_csv(os.path.join(THIS_DIR, "data", "bt_ground_reference.csv"))
         assert_allclose(df.tbtotal, df_expected.ros19sd, atol=0)
 
     # @pytest.mark.skip(reason="R03 not completly implemented yet")
@@ -53,7 +53,7 @@ class Test(TestCase):
         df = rte.execute()
 
         df_expected = pd.read_csv(os.path.join(
-            THIS_DIR, "data", "tb_tot_ground_ros03_19sd_21sd_era5.csv"))
+            THIS_DIR, "data", "bt_ground_reference.csv"))
         assert_allclose(df.tbtotal, df_expected.r23sd, atol=0)
     
     def test_pyrtlib_ground_R24(self):
@@ -70,7 +70,7 @@ class Test(TestCase):
         df = rte.execute()
 
         df_expected = pd.read_csv(os.path.join(
-            THIS_DIR, "data", "tb_tot_ground_ros03_19sd_21sd_era5.csv"))
+            THIS_DIR, "data", "bt_ground_reference.csv"))
         assert_allclose(df.tbtotal, df_expected.r24, atol=0)
         
     def test_pyrtlib_ground_MWL24(self):
@@ -89,7 +89,7 @@ class Test(TestCase):
         df = rte.execute()
 
         df_expected = pd.read_csv(os.path.join(
-            THIS_DIR, "data", "tb_tot_ground_ros03_19sd_21sd_era5.csv"))
+            THIS_DIR, "data", "bt_ground_reference.csv"))
         assert_allclose(df.tbtotal, df_expected.mwl24, atol=0)
 
 
@@ -110,7 +110,7 @@ class Test(TestCase):
         df = rte.execute()
 
         df_expected = pd.read_csv(os.path.join(
-            THIS_DIR, "data", "tb_tot_ground_ros03_19sd_21sd_era5.csv"))
+            THIS_DIR, "data", "bt_ground_reference.csv"))
         assert_allclose(df.tbtotal.values, df_expected.ros03)
 
     def test_pyrtlib_ground_R21SD_ERA5(self):
@@ -131,5 +131,5 @@ class Test(TestCase):
         df = rte.execute()
 
         df_expected = pd.read_csv(os.path.join(
-            THIS_DIR, "data", "tb_tot_ground_ros03_19sd_21sd_era5.csv"))
+            THIS_DIR, "data", "bt_ground_reference.csv"))
         assert_allclose(df.tbtotal, df_expected.rose21sd_era5, atol=0.01)
