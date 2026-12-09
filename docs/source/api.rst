@@ -215,7 +215,7 @@ Computes the weighting functions to assess the vertical sensitivity of the brigh
     wgt = wf.generate_wf()
 
     wf.plot_wf_grouped(wgt, '', ylim=[0, 20], 
-                       grouped_frequencies=[8, 2, 6, 6, 2],
+                       grouped_frequencies=[6, 2, 6, 6, 2],
                        grouped_labels=['176-190', '240-245', '315-334', '440-455', '659-668'])
 
 
