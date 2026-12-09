@@ -12,6 +12,227 @@ import sys
 from importlib import reload
 import numpy as np
 
+# ---------------------------------------------------------------------
+# Satellite microwave instrument channel frequencies
+#
+# All frequencies are expressed in GHz.
+#
+# Each channel is represented by:
+#     (reference_frequency, spectral_offsets)
+#
+# spectral_offsets:
+#     (0.0,)       -> single passband
+#     (-df, +df)   -> double-sideband channel
+#     multiple values for multi-sideband channels
+# ---------------------------------------------------------------------
+
+_SATELLITE_CHANNELS = {
+
+    # Megha-Tropiques SAPHIR
+    # 6 humidity sounding channels
+    "SAPHIR": [
+        (183.31, (-0.20, 0.20)),
+        (183.31, (-1.10, 1.10)),
+        (183.31, (-2.80, 2.80)),
+        (183.31, (-4.20, 4.20)),
+        (183.31, (-6.80, 6.80)),
+        (183.31, (-11.0, 11.0)),
+    ],
+
+    # AMSU-A: 15 temperature sounding channels
+    "AMSU-A": [
+        (23.8, (0.0,)),
+        (31.4, (0.0,)),
+        (50.3, (0.0,)),
+        (52.8, (0.0,)),
+        (53.596, (-0.115, 0.115)),
+        (54.4, (0.0,)),
+        (54.94, (0.0,)),
+        (55.5, (0.0,)),
+        (57.290344, (0.0,)),
+        (57.290344, (-0.217, 0.217)),
+        (57.290344, (
+            -0.3222 - 0.048,
+            -0.3222 + 0.048,
+             0.3222 - 0.048,
+             0.3222 + 0.048,
+        )),
+        (57.290344, (
+            -0.3222 - 0.022,
+            -0.3222 + 0.022,
+             0.3222 - 0.022,
+             0.3222 + 0.022,
+        )),
+        (57.290344, (
+            -0.3222 - 0.010,
+            -0.3222 + 0.010,
+             0.3222 - 0.010,
+             0.3222 + 0.010,
+        )),
+        (57.290344, (
+            -0.3222 - 0.0045,
+            -0.3222 + 0.0045,
+             0.3222 - 0.0045,
+             0.3222 + 0.0045,
+        )),
+        (89.0, (0.0,)),
+    ],
+
+    # AMSU-B / MHS: 5 humidity sounding channels
+    "AMSU-B": [
+        (89.0, (0.0,)),
+        (150.0, (0.0,)),
+        (183.31, (-1.0, 1.0)),
+        (183.31, (-3.0, 3.0)),
+        (183.31, (-7.0, 7.0)),
+    ],
+
+    "MHS": [
+        (89.0, (0.0,)),
+        (157.0, (0.0,)),
+        (183.311, (-1.0, 1.0)),
+        (183.311, (-3.0, 3.0)),
+        (190.311, (0.0,)),
+    ],
+
+    # ATMS: 22 channels
+    "ATMS": [
+        (23.8, (0.0,)),
+        (31.4, (0.0,)),
+        (50.3, (0.0,)),
+        (51.76, (0.0,)),
+        (52.8, (0.0,)),
+        (53.596, (-0.115, 0.115)),
+        (54.4, (0.0,)),
+        (54.94, (0.0,)),
+        (55.5, (0.0,)),
+        (57.290344, (0.0,)),
+        (57.290344, (-0.217, 0.217)),
+        (57.290344, (
+            -0.3222 - 0.048,
+            -0.3222 + 0.048,
+             0.3222 - 0.048,
+             0.3222 + 0.048,
+        )),
+        (57.290344, (
+            -0.3222 - 0.022,
+            -0.3222 + 0.022,
+             0.3222 - 0.022,
+             0.3222 + 0.022,
+        )),
+        (57.290344, (
+            -0.3222 - 0.010,
+            -0.3222 + 0.010,
+             0.3222 - 0.010,
+             0.3222 + 0.010,
+        )),
+        (57.290344, (
+            -0.3222 - 0.0045,
+            -0.3222 + 0.0045,
+             0.3222 - 0.0045,
+             0.3222 + 0.0045,
+        )),
+        (88.2, (0.0,)),
+        (165.5, (0.0,)),
+        (183.31, (-7.0, 7.0)),
+        (183.31, (-4.5, 4.5)),
+        (183.31, (-3.0, 3.0)),
+        (183.31, (-1.8, 1.8)),
+        (183.31, (-1.0, 1.0)),
+    ],
+
+    # MetOp-SG MWI: 18 frequency bands
+    "MWI": [
+        (18.7, (0.0,)),
+        (23.8, (0.0,)),
+        (31.4, (0.0,)),
+        (50.3, (0.0,)),
+        (52.61, (0.0,)),
+        (53.24, (0.0,)),
+        (53.75, (0.0,)),
+        (89.0, (0.0,)),
+        (118.7503, (-3.2, 3.2)),
+        (118.7503, (-2.1, 2.1)),
+        (118.7503, (-1.4, 1.4)),
+        (118.7503, (-1.2, 1.2)),
+        (165.5, (-0.725, 0.725)),
+        (183.31, (-8.4, 8.4)),
+        (183.31, (-6.1, 6.1)),
+        (183.31, (-4.9, 4.9)),
+        (183.31, (-3.4, 3.4)),
+        (183.31, (-2.0, 2.0)),
+    ],
+
+    # MetOp-SG MWS: 24 channels
+    "MWS": [
+        (23.8, (0.0,)),
+        (31.4, (0.0,)),
+        (50.3, (0.0,)),
+        (52.8, (0.0,)),
+        (53.246, (-0.080, 0.080)),
+        (53.596, (-0.115, 0.115)),
+        (53.948, (-0.081, 0.081)),
+        (54.4, (0.0,)),
+        (54.94, (0.0,)),
+        (55.5, (0.0,)),
+        (57.290344, (0.0,)),
+        (57.290344, (-0.217, 0.217)),
+        (57.290344, (
+            -0.3222 - 0.048,
+            -0.3222 + 0.048,
+             0.3222 - 0.048,
+             0.3222 + 0.048,
+        )),
+        (57.290344, (
+            -0.3222 - 0.022,
+            -0.3222 + 0.022,
+             0.3222 - 0.022,
+             0.3222 + 0.022,
+        )),
+        (57.290344, (
+            -0.3222 - 0.010,
+            -0.3222 + 0.010,
+             0.3222 - 0.010,
+             0.3222 + 0.010,
+        )),
+        (57.290344, (
+            -0.3222 - 0.0045,
+            -0.3222 + 0.0045,
+             0.3222 - 0.0045,
+             0.3222 + 0.0045,
+        )),
+        (89.0, (0.0,)),
+        (165.5, (0.0,)),
+        (183.311, (-7.0, 7.0)),
+        (183.311, (-4.5, 4.5)),
+        (183.311, (-3.0, 3.0)),
+        (183.311, (-1.8, 1.8)),
+        (183.311, (-1.0, 1.0)),
+        (229.0, (0.0,)),
+    ],
+
+    # MetOp-SG ICI: 11 channels
+    "ICI": [
+        (183.31, (-7.0, 7.0)),
+        (183.31, (-3.4, 3.4)),
+        (183.31, (-2.0, 2.0)),
+        (243.2, (-2.5, 2.5)),
+        (325.15, (-9.5, 9.5)),
+        (325.15, (-3.5, 3.5)),
+        (325.15, (-1.5, 1.5)),
+        (448.0, (-7.2, 7.2)),
+        (448.0, (-3.0, 3.0)),
+        (448.0, (-1.4, 1.4)),
+        (664.0, (-4.2, 4.2)),
+    ],
+}
+
+
+# Instrument aliases
+_SATELLITE_ALIASES = {
+    "AMSU": "AMSU-B",
+}
+
 
 def import_lineshape(name: str) -> types.ModuleType:
     """Import a named object from a module in the context of this function.
@@ -754,7 +975,7 @@ def _thickness_hydrostatic(
     return -Rd / g * trapz(layer_virttemp, np.log(layer_p))
 
 
-def atmospheric_tickness(
+def atmospheric_thickness(
     p: np.ndarray, t: np.ndarray, mr: Optional[np.ndarray] = None
 ) -> np.ndarray:
     r"""Calculate the thickness of a layer via the hypsometric equation.
@@ -1017,188 +1238,77 @@ def to_celsius(t: np.ndarray) -> np.ndarray:
     return t_c
 
 
-def get_frequencies_sat(instrument: str) -> np.ndarray:
-    """Get frequencies list from main satellite sensors.
+def get_frequencies_sat(
+    instrument: str,
+    channel_centers: bool = False,
+) -> np.ndarray:
+    """Get microwave frequencies of satellite instruments.
 
-    Args:
-        instrument (str): Instrument from which getting frequencies
+    Parameters
+    ----------
+    instrument : str
+        Instrument name. Supported instruments include SAPHIR, AMSU-A,
+        AMSU-B, MHS, ATMS, MWI, MWS and ICI.
 
-    Returns:
-        numpy.ndarray: Frequencies (GHz) of the instrument selected
+    channel_centers : bool, optional
+        If False (default), return the individual spectral components
+        of each channel, including both sidebands where applicable.
 
-    See Also:
-        :py:meth:`pyrtlib.utils.get_frequencies`
+        If True, return one reference frequency per physical channel.
+        For double-sideband channels, the reference frequency is repeated.
 
-    Example:
-        .. code-block:: python
+    Returns
+    -------
+    numpy.ndarray
+        Instrument frequencies in GHz.
 
-            from pyrtlib.utils import get_frequencies_sat
-            mwi = get_frequencies_sat("MWI")
+    Raises
+    ------
+    TypeError
+        If instrument is not a string.
+    ValueError
+        If the instrument is not supported.
+
+    Examples
+    --------
+    >>> get_frequencies_sat("SAPHIR")
+    >>> get_frequencies_sat("SAPHIR", channel_centers=True)
+    >>> get_frequencies_sat("ATMS", channel_centers=True)
+    >>> get_frequencies_sat("AMSU-A")
+    >>> get_frequencies_sat("MWS")
     """
-    cf = 183.31
-    cf2 = 243.20
-    cf3 = 325.15
-    cf4 = 448.00
-    cf6 = 664.00
-    cf118 = 118.7503
-    cf165 = 165.5
-    cf57 = 57.290344
+    if not isinstance(instrument, str):
+        raise TypeError("instrument must be a string")
 
-    instrument = instrument.upper()
+    name = instrument.strip().upper().replace("_", "-")
+    name = _SATELLITE_ALIASES.get(name, name)
 
-    if instrument == "SAPHIR":
-        freq = np.array(
-            [
-                cf - 11,
-                cf - 6.8,
-                cf - 4.2,
-                cf - 2.8,
-                cf - 1.1,
-                cf - 0.2,
-                cf + 0.2,
-                cf + 1.1,
-                cf + 2.8,
-                cf + 4.2,
-                cf + 6.8,
-                cf + 11,
-            ]
+    if name not in _SATELLITE_CHANNELS:
+        available = ", ".join(sorted(_SATELLITE_CHANNELS))
+        raise ValueError(
+            f"Unknown instrument '{instrument}'. "
+            f"Available instruments: {available}"
         )
 
-    elif instrument == "AMSU":
-        freq = np.array(
-            [89.0, 150.0, cf - 7.0, cf - 3.0, cf - 1.0, cf + 1.0, cf + 3.0, cf + 7.0]
-        )  # AMSU-B
-    elif instrument == "ATMS":
-        freq = np.array(
-            [
-                88.2,
-                165.5,
-                cf - 7.0,
-                cf - 4.5,
-                cf - 3.0,
-                cf - 1.8,
-                cf - 1.0,
-                cf + 1.0,
-                cf + 1.80,
-                cf + 3.0,
-                cf + 4.5,
-                cf + 7.0,
-            ]
-        )
-    elif instrument == "MWI":
-        freq = np.array(
-            [
-                18.7,
-                23.8,
-                31.4,
-                50.3,
-                52.61,
-                53.24,
-                53.75,
-                89,
-                cf118 - 3.2,
-                cf118 - 2.1,
-                cf118 - 1.4,
-                cf118 - 1.2,
-                cf118 + 1.2,
-                cf118 + 1.4,
-                cf118 + 2.1,
-                cf118 + 3.2,
-                cf165 - 0.725,
-                cf165 + 0.725,
-                cf - 8.4,
-                cf - 6.1,
-                cf - 4.9,
-                cf - 3.4,
-                cf - 2.0,
-                cf + 2.0,
-                cf + 3.4,
-                cf + 4.9,
-                cf + 6.1,
-                cf + 8.4,
-            ]
-        )
-    elif instrument == "MWS":
-        freq = np.array(
-            [
-                23.8,
-                31.4,
-                50.3,
-                52.8,
-                53.246 - 0.08,
-                53.246 + 0.08,
-                53.596 - 0.115,
-                53.596 + 0.115,
-                53.948 - 0.081,
-                53.948 + 0.081,
-                54.4,
-                54.94,
-                55.5,
-                cf57,
-                cf57 - 0.217,
-                cf57 - 0.217,
-                cf57 - 0.3222 - 0.048,
-                cf57 - 0.3222 + 0.048,
-                cf57 + 0.3222 - 0.048,
-                cf57 + 0.3222 + 0.048,
-                cf57 - 0.3222 - 0.022,
-                cf57 - 0.3222 + 0.022,
-                cf57 + 0.3222 - 0.022,
-                cf57 + 0.3222 + 0.022,
-                cf57 - 0.3222 - 0.010,
-                cf57 - 0.3222 + 0.010,
-                cf57 + 0.3222 - 0.010,
-                cf57 + 0.3222 + 0.010,
-                cf57 - 0.3222 - 0.045,
-                cf57 - 0.3222 + 0.045,
-                cf57 + 0.3222 - 0.045,
-                cf57 + 0.3222 + 0.045,
-                89,
-                cf165 - 0.725,
-                cf165 + 0.725,
-                cf - 7.0,
-                cf - 4.5,
-                cf - 3.0,
-                cf - 1.8,
-                cf - 1.0,
-                cf + 1.0,
-                cf + 1.8,
-                cf + 3.0,
-                cf + 4.5,
-                cf + 7.0,
-                229,
-            ]
-        )
-    elif instrument == "ICI":
-        freq = np.array(
-            [
-                cf - 7.0,
-                cf - 3.4,
-                cf - 2.0,
-                cf - 0.2,
-                cf + 0.2,
-                cf + 2.0,
-                cf + 3.4,
-                cf + 7.0,
-                cf2 - 2.5,
-                cf2 + 2.5,
-                cf3 - 9.5,
-                cf3 - 3.5,
-                cf3 - 1.5,
-                cf3 + 1.5,
-                cf3 + 3.5,
-                cf3 + 9.5,
-                cf4 - 7.2,
-                cf4 - 3.0,
-                cf4 - 1.4,
-                cf4 + 1.4,
-                cf4 + 3.0,
-                cf4 + 7.2,
-                cf6 - 4.2,
-                cf6 + 4.2,
-            ]
-        )
+    channels = _SATELLITE_CHANNELS[name]
+
+    if channel_centers:
+        frequencies = [center for center, offsets in channels]
     else:
-        raise ValueError("Instrument not found")
+        frequencies = [
+            center + offset
+            for center, offsets in channels
+            for offset in offsets
+        ]
 
-    return freq
+    return np.sort(np.asarray(frequencies, dtype=float))
+
+def get_satellite_instruments() -> tuple:
+    """Return supported satellite microwave instruments.
+
+    Returns
+    -------
+    tuple
+        Alphabetically sorted names of supported satellite instruments.
+    """
+    return tuple(sorted(_SATELLITE_CHANNELS))

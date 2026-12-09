@@ -24,7 +24,7 @@ from sklearn.neighbors import BallTree
 import pandas as pd
 from netCDF4 import Dataset
 
-from ..utils import atmospheric_tickness
+from ..utils import atmospheric_thickness
 
 
 class ERA5Reanalysis:
@@ -86,7 +86,7 @@ class ERA5Reanalysis:
         ozone = np.asarray(nc.variables['o3'][:, :, idx, idx])
         q = np.asarray(nc.variables['q'][:, :, idx, idx])
 
-        z = atmospheric_tickness(pres, temp[0], q[0])  # Altitude in km
+        z = atmospheric_thickness(pres, temp[0], q[0])  # Altitude in km
 
         date = pd.to_datetime(
             nc.variables['valid_time'][:], origin='1970-01-01 00:00:00.0', unit='s')

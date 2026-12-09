@@ -6,7 +6,8 @@ from pyrtlib.absorption_model import H2OAbsModel
 from pyrtlib.climatology import AtmosphericProfiles as atmp
 from pyrtlib.utils import (ppmv2gkg, mr2rh, gas_mass, height_to_pressure, pressure_to_height, constants,
                            to_kelvin, to_celsius, get_frequencies_sat, get_frequencies, eswat_goffgratch, satvap, satmix,
-                           import_lineshape, atmospheric_tickness, mr2rho, mr2e, esice_goffgratch, rho2mr, dewpoint2rh)
+                           import_lineshape, atmospheric_thickness, mr2rho, mr2e, esice_goffgratch, rho2mr, dewpoint2rh,
+                           get_satellite_instruments)
 
 z, p, d, t, md = atmp.gl_atm(atmp.TROPICAL)
 
@@ -220,11 +221,14 @@ class Test(TestCase):
         assert_almost_equal(t, 25.10, decimal=2)
 
     def test_get_frequencies_sat(self):
-        frequencies = np.array([18.7,  23.8,  31.4,  50.3,  52.61,  53.24,
-                                53.75,  89., 115.5503, 116.6503, 117.3503, 117.5503,
-                                119.9503, 120.1503, 120.8503, 121.9503, 164.775, 166.225,
-                                174.91, 177.21, 178.41, 179.91, 181.31, 185.31,
-                                186.71, 188.21, 189.41, 191.71])
+        frequencies = np.array([
+            18.7, 23.8, 31.4, 50.3, 52.61, 53.24, 53.75, 89.0,
+            115.5503, 116.6503, 117.3503, 117.5503,
+            119.9503, 120.1503, 120.8503, 121.9503,
+            164.775, 166.225,
+            174.91, 177.21, 178.41, 179.91, 181.31,
+            185.31, 186.71, 188.21, 189.41, 191.71,
+        ])
 
         assert_almost_equal(frequencies, get_frequencies_sat('MWI'), decimal=4)
         
@@ -304,11 +308,11 @@ class Test(TestCase):
                 gas_mass(gasid=100)
             assert 'Unknown HITRAN gas ID: 100' in str(excinfo.value)
 
-    def test_atmospheric_tickness(self):
-        z = atmospheric_tickness(np.array([1000, 500]), np.array([280, 244]))
+    def test_atmospheric_thickness(self):
+        z = atmospheric_thickness(np.array([1000, 500]), np.array([280, 244]))
         assert_almost_equal(np.array([0., 5.31569228]), z, decimal=5)
         gkg = ppmv2gkg(md[:, atmp.H2O], atmp.H2O)
-        z = atmospheric_tickness(p, t, gkg/1000)
+        z = atmospheric_thickness(p, t, gkg/1000)
         h = np.array([0.,   0.99705536,   1.9904238,   2.98635587,
                       3.9884136,   4.98568001,   5.98430371,   6.97583587,
                       7.96762711,   8.97141576,   9.95671685,  10.95897373,
@@ -340,3 +344,104 @@ class Test(TestCase):
                             1.19097392e-04, 3.63686345e-04, 9.23737220e-03, 3.22861540e-01,
                             4.46886926e+01, 3.25249157e+03])
         assert_almost_equal(eice_ex, eice, decimal=5)
+
+    def test_satellite_channel_centers(self):
+        test_cases = [
+            ("SAPHIR", 6),
+            ("AMSU-A", 15),
+            ("AMSU-B", 5),
+            ("MHS", 5),
+            ("ATMS", 22),
+            ("MWI", 26),
+            ("MWS", 24),
+            ("ICI", 11),
+        ]
+
+        for instrument, expected_channels in test_cases:
+            with self.subTest(instrument=instrument):
+                freq = get_frequencies_sat(
+                    instrument, channel_centers=True
+                )
+
+                self.assertIsInstance(freq, np.ndarray)
+                self.assertEqual(len(freq), expected_channels)
+                self.assertTrue(np.all(np.isfinite(freq)))
+                self.assertTrue(np.all(freq > 0))
+
+    def test_saphir_spectral_frequencies(self):
+        freq = get_frequencies_sat("SAPHIR")
+
+        expected = np.array([
+            172.31, 176.51, 179.11, 180.51, 182.21, 183.11,
+            183.51, 184.41, 186.11, 187.51, 190.11, 194.31,
+        ])
+
+        np.testing.assert_allclose(freq, expected)
+
+
+    def test_atms_channel_centers(self):
+        freq = get_frequencies_sat(
+            "ATMS", channel_centers=True
+        )
+
+        assert len(freq) == 22
+        assert freq[3] == pytest.approx(51.76)
+        assert freq[15] == pytest.approx(88.2)
+        assert freq[16] == pytest.approx(165.5)
+
+
+    def test_amsu_alias(self):
+        freq1 = get_frequencies_sat("AMSU")
+        freq2 = get_frequencies_sat("AMSU-B")
+
+        np.testing.assert_array_equal(freq1, freq2)
+
+
+    def test_mhs_and_amsu_b_are_different(self):
+        mhs = get_frequencies_sat("MHS", channel_centers=True)
+        amsub = get_frequencies_sat("AMSU-B", channel_centers=True)
+
+        assert mhs[1] == pytest.approx(157.0)
+        assert amsub[1] == pytest.approx(150.0)
+
+    def test_mhs_and_amsu_b_channel_centers(self):
+        mhs = get_frequencies_sat("MHS", channel_centers=True)
+        amsub = get_frequencies_sat("AMSU-B", channel_centers=True)
+
+        expected_mhs = np.array([
+            89.0, 157.0, 183.311, 183.311, 190.311
+        ])
+
+        expected_amsub = np.array([
+            89.0, 150.0, 183.31, 183.31, 183.31
+        ])
+
+        np.testing.assert_allclose(mhs, expected_mhs)
+        np.testing.assert_allclose(amsub, expected_amsub)
+
+
+    def test_unknown_instrument(self):
+        with pytest.raises(ValueError):
+            get_frequencies_sat("UNKNOWN")
+
+
+    def test_invalid_instrument_type(self):
+        with pytest.raises(TypeError):
+            get_frequencies_sat(123)
+
+    def test_get_satellite_instruments(self):
+        instruments = get_satellite_instruments()
+
+        expected = (
+            "AMSU-A",
+            "AMSU-B",
+            "ATMS",
+            "ICI",
+            "MHS",
+            "MWI",
+            "MWS",
+            "SAPHIR",
+        )
+
+        self.assertIsInstance(instruments, tuple)
+        self.assertEqual(instruments, expected)
