@@ -49,12 +49,12 @@ pip install git+https://github.com/SatCloP/pyrtlib.git
 
 To install a specific branch, tag, or commit:
 
-## Specific branch
+- Specific branch
 ```sh
 pip install git+https://github.com/SatCloP/pyrtlib.git@main
 ```
 
-## Specific release
+- Specific release
 ```sh
 pip install git+https://github.com/SatCloP/pyrtlib.git@v1.2.1
 ```
