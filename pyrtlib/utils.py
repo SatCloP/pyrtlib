@@ -6,9 +6,10 @@ __author__ = ""
 __date__ = "March 2021"
 __copyright__ = "(C) 2021, CNR-IMIOT"
 
+import importlib
+import os
 import types
 from typing import Tuple, Optional, Union, List
-import sys
 from importlib import reload
 import numpy as np
 
@@ -258,17 +259,26 @@ def import_lineshape(name: str) -> types.ModuleType:
         array([0., 12.6,  0.,  0.,  0.,  0.,  0.,  0.,  0.,  0.,  0.,
         0.,  0.,  0.,  0.,  0.])
     """
-    try:
-        module = __import__("pyrtlib._lineshape", globals(), locals(), [name.lower()])
-    except ImportError as e:
-        print(
-            "Error: {0} ImportError occurred while trying to import {1}".format(e, name)
-        )
-        return None
-    if vars(module)[name.lower()] in sys.modules.values():
-        reload(vars(module)[name.lower()])
+    module_path = os.path.join(
+        os.path.dirname(__file__),
+        "_lineshape",
+        f"{name.lower()}.py"
+    )
 
-    return vars(module)[name.lower()]
+    module_name = f"pyrtlib._lineshape.{name.lower()}"
+
+    spec = importlib.util.spec_from_file_location(
+        module_name,
+        module_path
+    )
+
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Unable to import line-shape module: {name}")
+
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    return module
 
 def clone_lineshape(mod) -> types.SimpleNamespace:
     """Clone a lineshape module into a SimpleNamespace object."""
