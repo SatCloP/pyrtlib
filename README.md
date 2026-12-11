@@ -38,8 +38,28 @@ Plotting of nadir upwelling $\Delta T_b$ using the last two absorption models av
 Use pip package to install quicly the pyrtlib library. See [installation instructions](https://satclop.github.io/pyrtlib/en/main/installation.html) for more info on how instaling pyrtlib. 
 
 ```sh
-   $ pip install pyrtlib
+pip install pyrtlib
 ```
+
+Alternatively, the latest development version can be installed directly from the GitHub repository:
+
+```sh
+pip install git+https://github.com/SatCloP/pyrtlib.git
+```
+
+To install a specific branch, tag, or commit:
+
+## Specific branch
+```sh
+pip install git+https://github.com/SatCloP/pyrtlib.git@main
+```
+
+## Specific release
+```sh
+pip install git+https://github.com/SatCloP/pyrtlib.git@v1.2.1
+```
+
+Note: Installing from the GitHub repository provides the latest source code, which may include changes not yet available on PyPI.
 
 # Example
 
