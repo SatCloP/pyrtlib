@@ -890,49 +890,59 @@ def _dcerror(x: np.ndarray, y: np.ndarray) -> np.ndarray:
 
 
 def pressure_to_height(pressure: float) -> float:
-    r"""Convert pressure data to height using the U.S. standard atmosphere [NOAA1976]_.
-    The implementation uses the formula outlined in [Hobbs1977]_ pg.60-61.
+    r"""Convert pressure to height using the U.S. Standard Atmosphere 1976.
 
-    .. math:: Z = \frac{T_0}{\Gamma}[1-\frac{p}{p_0}^\frac{R\Gamma}{g}]
+    The calculation assumes a constant temperature lapse rate in the
+    troposphere (0–11 km).
+
+    .. math::
+        Z = \frac{T_0}{L}
+        \left[1-\left(\frac{p}{p_0}\right)^{
+        \frac{R_d L}{g}}\right]
 
     Args:
-        pressure (float): The pressure value in mbar
+        pressure (float): Pressure in mbar (hPa).
 
     Returns:
-        float: The height in meters to the provided pressure
+        float: Height in meters.
     """
-    t0 = 288.0
-    p0 = 1013.25
-    gamma = -0.0065
-    g = 9.80665
-    R = 8.314462618
-    Md = 28.96546e-3
-    Rd = R / Md
+    t0 = 288.15       # K
+    p0 = 1013.25      # hPa
+    lapse_rate = 0.0065  # K/m
+    g = 9.80665       # m/s2
+    Rd = 287.05287    # J/(kg K)
 
-    return (t0 / gamma) * (1 - (pressure / p0) ** (Rd * gamma / g))
+    return (t0 / lapse_rate) * (
+        1.0 - (pressure / p0) ** (Rd * lapse_rate / g)
+    )
 
 
 def height_to_pressure(height: float) -> float:
-    r"""Convert height data to pressures using the U.S. standard atmosphere [NOAA1976]_.
-    The implementation inverts the formula outlined in [Hobbs1977]_ pg.60-61.
+    r"""Convert height to pressure using the U.S. Standard Atmosphere 1976.
 
-    .. math:: p = p_0 e^{\frac{g}{R \Gamma} \text{ln}(1-\frac{Z \Gamma}{T_0})}
+    The calculation assumes a constant temperature lapse rate in the
+    troposphere (0–11 km).
+
+    .. math::
+        p = p_0 \left(1-\frac{L Z}{T_0}\right)^{
+        \frac{g}{R_d L}}
 
     Args:
-        height (float): The height value in meters
+        height (float): Height in meters.
 
     Returns:
-        float: The pressure to the provided height
+        float: Pressure in mbar (hPa).
     """
-    t0 = 288.0
-    p0 = 1013.25
-    gamma = -0.0065
-    g = 9.80665
-    R = 8.314462618
-    Md = 28.96546e-3
-    Rd = R / Md
+    t0 = 288.15       # K
+    p0 = 1013.25      # hPa
+    lapse_rate = 0.0065  # K/m
+    g = 9.80665       # m/s2
+    Rd = 287.05287    # J/(kg K)
 
-    return p0 * np.exp((g / (Rd * gamma)) * np.log(1 - ((height * gamma) / t0)))
+    return p0 * (
+        1.0 - (lapse_rate * height / t0)
+    ) ** (g / (Rd * lapse_rate))
+
 
 
 def virtual_temperature(t: np.ndarray, mr: np.ndarray) -> np.ndarray:
