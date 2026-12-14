@@ -4,6 +4,7 @@ from unittest import TestCase
 from datetime import datetime
 import tempfile
 import pandas as pd
+import numpy as np
 import pytest
 from pyrtlib.apiwebservices import WyomingUpperAir
 from pyrtlib.apiwebservices.erafive import ERA5Reanalysis
@@ -57,3 +58,31 @@ class Test(TestCase):
         assert df_era5.attrs['units']['t'] == 'K'
         assert df_era5.attrs['units']['p'] == 'hPa'
         assert df_era5.attrs['units']['rh'] == '%'
+
+    def test_find_nearest_2d_grid(self):
+        lats = np.array([41., 40., 39.])
+        lons = np.array([10., 11., 12.])
+
+        era5 = ERA5Reanalysis()
+
+        # The target corresponds to the upper-right grid point
+        (idx_lat, idx_lon), _ = era5._find_nearest(
+            lons, lats, (12., 41.)
+        )
+
+        self.assertEqual(idx_lat, 0)
+        self.assertEqual(idx_lon, 2)
+
+    def test_find_nearest_rectangular_grid(self):
+        lats = np.array([42., 41., 40.])
+        lons = np.array([8., 9., 10., 11., 12.])
+
+        era5 = ERA5Reanalysis()
+
+        (idx_lat, idx_lon), _ = era5._find_nearest(
+            lons, lats, (12., 42.)
+        )
+
+        self.assertEqual(idx_lat, 0)
+        self.assertEqual(idx_lon, 4)
+

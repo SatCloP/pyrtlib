@@ -73,18 +73,20 @@ class ERA5Reanalysis:
         lons = nc.variables['longitude'][:]
         # idx_lat = ERAFIVE.find_nearest(lats, lonlat[1])
         # idx_lon = ERAFIVE.find_nearest(lons, lonlat[0])
-        idx, _ = ERAFIVE._find_nearest(lons, lats, lonlat)
+        (idx_lat, idx_lon), _ = ERAFIVE._find_nearest(
+            lons, lats, lonlat
+        )
 
         pres = np.asarray(nc.variables['pressure_level'][:])
-        temp = np.asarray(nc.variables['t'][:, :, idx, idx])
+        temp = np.asarray(nc.variables['t'][:, :, idx_lat, idx_lon])
         # RH in decimal
-        rh = np.asarray(nc.variables['r'][:, :, idx, idx]) / 100
-        clwc = np.asarray(nc.variables['clwc'][:, :, idx, idx])
-        ciwc = np.asarray(nc.variables['ciwc'][:, :, idx, idx])
-        crwc = np.asarray(nc.variables['crwc'][:, :, idx, idx])
-        cswc = np.asarray(nc.variables['cswc'][:, :, idx, idx])
-        ozone = np.asarray(nc.variables['o3'][:, :, idx, idx])
-        q = np.asarray(nc.variables['q'][:, :, idx, idx])
+        rh = np.asarray(nc.variables['r'][:, :, idx_lat, idx_lon]) / 100
+        clwc = np.asarray(nc.variables['clwc'][:, :, idx_lat, idx_lon])
+        ciwc = np.asarray(nc.variables['ciwc'][:, :, idx_lat, idx_lon])
+        crwc = np.asarray(nc.variables['crwc'][:, :, idx_lat, idx_lon])
+        cswc = np.asarray(nc.variables['cswc'][:, :, idx_lat, idx_lon])
+        ozone = np.asarray(nc.variables['o3'][:, :, idx_lat, idx_lon])
+        q = np.asarray(nc.variables['q'][:, :, idx_lat, idx_lon])
 
         z = atmospheric_thickness(pres, temp[0], q[0])  # Altitude in km
 
@@ -117,36 +119,37 @@ class ERA5Reanalysis:
         return df  # , (idx, dist), np.stack((lons, lats))
 
     def _find_nearest(self, lons, lats, point):
-        """Find index of nearest coordinate
+        """Find the nearest grid point using the haversine distance.
 
         Args:
-            array ([type]): [description]
-            value ([type]): [description]
+            lons (np.ndarray): One-dimensional longitude coordinates.
+            lats (np.ndarray): One-dimensional latitude coordinates.
+            point (tuple): Target coordinates (longitude, latitude).
 
         Returns:
-            [type]: [description]
+            tuple: (latitude index, longitude index), distance in radians.
         """
-        # idx = np.searchsorted(array, value, side="left")
-        # if np.amax(array) < value < np.amin(array):
-        #     warnings.warn('Out of boundingbox: value {} is out of dataset extent'.format(value))
-        # if idx > 0 and (idx == len(array) or math.fabs(value - array[idx - 1]) < math.fabs(value - array[idx])):
-        #     return idx - 1
-        # else:
-        #     return idx
+        lons = np.asarray(lons)
+        lats = np.asarray(lats)
 
-        # scipy
-        # combined_x_y_arrays = np.dstack([lats.ravel(), lons.ravel()])[0]
-        # # points = list(point.transpose())
-        #
-        # mytree = cKDTree(combined_x_y_arrays)
-        # dist, indexes = mytree.query(point)
+        lat_grid, lon_grid = np.meshgrid(lats, lons, indexing='ij')
 
-        ball = BallTree(np.radians(
-            np.stack((lats, lons), axis=-1)), metric='haversine')
-        dist, indexes = ball.query(np.radians(
-            np.array(np.flip(point)).reshape(1, 2)), k=1)
+        coordinates = np.column_stack((
+            lat_grid.ravel(),
+            lon_grid.ravel()
+        ))
 
-        return indexes[0][0], dist
+        ball = BallTree(np.radians(coordinates), metric='haversine')
+
+        query = np.radians([[point[1], point[0]]])
+
+        dist, indexes = ball.query(query, k=1)
+
+        idx_lat, idx_lon = np.unravel_index(
+            indexes[0, 0], lat_grid.shape
+        )
+
+        return (idx_lat, idx_lon), dist[0, 0]
 
     @staticmethod
     def request_data(path: str, time: datetime, lonlat: tuple, resolution: Optional[float] = 0.25, offset: Optional[float] = 0.4) -> str:
