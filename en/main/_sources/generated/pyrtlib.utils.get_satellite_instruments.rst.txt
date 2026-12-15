@@ -1,0 +1,12 @@
+pyrtlib.utils.get\_satellite\_instruments
+=========================================
+
+.. currentmodule:: pyrtlib.utils
+
+.. autofunction:: pyrtlib.utils.get_satellite_instruments
+
+
+
+
+
+.. include:: gallery_backreferences/pyrtlib.utils.get_satellite_instruments.examples

@@ -1,0 +1,12 @@
+pyrtlib.utils.clone\_lineshape
+==============================
+
+.. currentmodule:: pyrtlib.utils
+
+.. autofunction:: pyrtlib.utils.clone_lineshape
+
+
+
+
+
+.. include:: gallery_backreferences/pyrtlib.utils.clone_lineshape.examples
