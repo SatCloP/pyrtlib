@@ -70,7 +70,9 @@ ax[0].set_ylabel("Altitude [km]")
 ax[0].set_ylim(axis_lim)
 ax[1].set_ylim(axis_lim)
 
-new_tick_locations_pressure = np.arange(0, 120, 1)
+new_tick_locations_pressure = np.arange(
+    axis_lim[0], axis_lim[1] + 1, 1
+)
 
 ax3 = ax[0].twinx()
 rspine = ax3.spines['left'].set_position(('axes', -0.2))
